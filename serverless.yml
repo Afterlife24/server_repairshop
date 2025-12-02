@@ -10,7 +10,6 @@ provider:
     NODE_ENV: lambda
     MONGODB_URI: ${env:MONGODB_URI}
     S3_BUCKET_NAME: ${env:S3_BUCKET_NAME}
-    AWS_REGION: ${env:AWS_REGION}
     AWS_NODEJS_CONNECTION_REUSE_ENABLED: '1'  # reuse connections for better cold starts
   iamRoleStatements:
     - Effect: Allow
