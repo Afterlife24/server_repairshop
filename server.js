@@ -8,14 +8,11 @@ require('dotenv').config();
 
 const AWS = require('aws-sdk');
 
-// Configure AWS S3 with credentials from environment variables
 const s3 = new AWS.S3({
-  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  region: process.env.AWS_REGION
+  region: process.env.AWS_REGION || 'eu-west-3'
 });
 
-const S3_BUCKET_NAME = process.env.S3_BUCKET_NAME || 'smartphonecity-images';  // Replace with your actual bucket name
+const S3_BUCKET_NAME = process.env.S3_BUCKET_NAME || 'smartphonecity-images';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -1557,4 +1554,9 @@ app.get('/api/service-templates', (req, res) => {
 });
 
 
-module.exports = app;
+// Export for Lambda
+module.exports.handler = serverless(app);
+
+// (optional) also export app for testing/local tools
+module.exports.app = app;
+

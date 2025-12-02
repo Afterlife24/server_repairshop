@@ -1,0 +1,53 @@
+service: repairshop-server-api
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: eu-west-3
+  timeout: 30            # overall default timeout (seconds)
+  memorySize: 1024       # default memory size for functions
+  environment:
+    NODE_ENV: lambda
+    MONGODB_URI: ${env:MONGODB_URI}
+    S3_BUCKET_NAME: ${env:S3_BUCKET_NAME}
+    AWS_REGION: ${env:AWS_REGION}
+    AWS_NODEJS_CONNECTION_REUSE_ENABLED: '1'  # reuse connections for better cold starts
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - s3:PutObject
+        - s3:GetObject
+        - s3:DeleteObject
+      Resource:
+        - arn:aws:s3:::${env:S3_BUCKET_NAME}
+        - arn:aws:s3:::${env:S3_BUCKET_NAME}/*
+  httpApi:
+    cors:
+      allowedOrigins:
+        - "*"              # tighten this to your frontend origin in production
+      allowedMethods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+
+functions:
+  app:
+    handler: server.handler   # points to server.js's exported handler
+    timeout: 30               # explicit per-function timeout (optional)
+    memorySize: 1024          # per-function memory (optional)
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: '*'
+
+plugins:
+  - serverless-offline
+
+package:
+  include:
+    - node_modules/aws-sdk/**
